@@ -99,12 +99,17 @@ def main():
         outpath = args[1] if len(args) > 1 else "/dev/stdout"
         solve(inpath, outpath)
         return
-    # Graded contract: exactly one case file in /input.
-    names = sorted(x for x in os.listdir("/input") if x.endswith(".in"))
+    # Graded contract: exactly one case file in the input mount. The mount
+    # is /input in the grader's containers and MAKEFUN_INPUT_DIR on the
+    # process driver (grade-local); read the variable with the literal
+    # path as fallback so the program resolves it on every driver.
+    in_dir = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    names = sorted(x for x in os.listdir(in_dir) if x.endswith(".in"))
     case = names[0]
-    os.makedirs("/output", exist_ok=True)
-    solve(os.path.join("/input", case),
-          os.path.join("/output", case[:-3] + ".out"))
+    os.makedirs(out_dir, exist_ok=True)
+    solve(os.path.join(in_dir, case),
+          os.path.join(out_dir, case[:-3] + ".out"))
 
 
 if __name__ == "__main__":
